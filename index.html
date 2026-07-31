@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LaunchPad 🚀</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,600&display=swap');
+
+  :root {
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --accent: #1A56A0;
+    --accent-light: rgba(26,86,160,0.1);
+    --text: #1A1714;
+    --muted: #8C8479;
+    --border: #E4E0D8;
+    --green: #2D7A4F;
+    --green-bg: rgba(45,122,79,0.1);
+    --red: #C0392B;
+    --red-bg: rgba(192,57,43,0.1);
+    --orange: #C97A1A;
+    --orange-bg: rgba(201,122,26,0.1);
+    --radius: 14px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+
+  /* LOGIN */
+  .login-screen {
+    position:fixed; inset:0; background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:999; padding:28px;
+  }
+  .login-screen.hidden { display:none; }
+  .login-box { width:100%; max-width:360px; display:flex; flex-direction:column; align-items:center; }
+  .login-logo { font-family:'Fraunces',serif; font-size:34px; font-weight:700; margin-bottom:4px; }
+  .login-tagline { font-size:13px; color:var(--muted); margin-bottom:36px; }
+  .login-tabs {
+    display:flex; background:var(--surface2); border-radius:30px;
+    padding:3px; gap:2px; width:100%; margin-bottom:24px;
+  }
+  .login-tab {
+    flex:1; padding:9px; border:none; border-radius:30px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; color:var(--muted); background:transparent; transition:all 0.2s;
+  }
+  .login-tab.active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+  .login-form { width:100%; display:flex; flex-direction:column; gap:12px; }
+  .login-input {
+    width:100%; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:12px; padding:13px 14px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:14px; outline:none; transition:border-color 0.2s;
+  }
+  .login-input:focus { border-color:var(--accent); }
+  .login-btn {
+    width:100%; background:var(--accent); color:#fff; border:none;
+    border-radius:12px; padding:14px; font-family:'Inter',sans-serif;
+    font-size:14px; font-weight:700; cursor:pointer; margin-top:4px;
+  }
+  .login-btn:active { opacity:0.85; }
+  .login-error { font-size:12px; color:var(--red); text-align:center; min-height:18px; }
+
+  /* APP */
+  .app-wrap { display:none; width:100%; max-width:420px; min-height:100vh; flex-direction:column; padding-bottom:80px; }
+  .app-wrap.visible { display:flex; }
+
+  .role-bar {
+    position:fixed; top:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:420px; z-index:100;
+    background:rgba(247,245,242,0.96); backdrop-filter:blur(12px);
+    padding:10px 16px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .role-info { font-size:12px; color:var(--muted); font-weight:500; }
+  .logout-btn {
+    font-size:11px; font-weight:600; padding:5px 12px;
+    border-radius:20px; background:var(--surface2); color:var(--muted);
+    border:none; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+
+  .header { margin-top:0; padding:20px 20px 14px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .app-name { font-family:'Fraunces',serif; font-size:24px; font-weight:700; color:var(--text); }
+  .header-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .content { padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .section-label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .card-title { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+
+  .pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; background:var(--accent-light); color:var(--accent); }
+
+  .feature-row {
+    display:flex; align-items:center; gap:12px; padding:12px 13px;
+    background:var(--surface2); border-radius:10px; margin-bottom:7px;
+    cursor:pointer; transition:background 0.15s;
+  }
+  .feature-row:active { background:var(--border); }
+  .feature-icon { font-size:20px; flex-shrink:0; }
+  .feature-info { flex:1; }
+  .feature-title { font-size:13px; font-weight:600; margin-bottom:2px; }
+  .feature-desc { font-size:11px; color:var(--muted); }
+  .feature-arrow { font-size:16px; color:var(--muted); }
+
+  /* STATS */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .stat-card { background:var(--surface2); border-radius:10px; padding:14px; text-align:center; }
+  .stat-num { font-size:22px; font-weight:700; font-family:'Fraunces',serif; color:var(--accent); }
+  .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+
+  /* RESUME BUILDER */
+  .field-input {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; resize:none;
+    outline:none; width:100%;
+  }
+  .field-input:focus { border-color:var(--accent); }
+  .select-input {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; width:100%; outline:none;
+  }
+  .action-btn {
+    width:100%; background:var(--accent); color:#fff; border:none;
+    border-radius:10px; padding:13px; font-family:'Inter',sans-serif;
+    font-size:13px; font-weight:700; cursor:pointer; margin-top:4px;
+  }
+  .action-btn:active { opacity:0.85; }
+  .result-box {
+    background:var(--surface2); border-radius:10px; padding:14px;
+    font-size:13px; line-height:1.6; color:var(--text); margin-top:10px;
+    display:none;
+  }
+  .result-box.show { display:block; }
+
+  /* ROADMAP */
+  .roadmap-step {
+    display:flex; gap:12px; margin-bottom:12px; align-items:flex-start;
+  }
+  .step-num {
+    min-width:28px; height:28px; border-radius:50%;
+    background:var(--accent-light); color:var(--accent);
+    font-size:12px; font-weight:700; display:flex;
+    align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;
+  }
+  .step-content { flex:1; }
+  .step-title { font-size:13px; font-weight:600; margin-bottom:3px; }
+  .step-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+  .step-tag {
+    display:inline-block; font-size:10px; font-weight:600;
+    padding:2px 8px; border-radius:20px; margin-top:4px;
+    background:var(--green-bg); color:var(--green);
+  }
+  .step-tag.mid { background:var(--orange-bg); color:var(--orange); }
+  .step-tag.adv { background:var(--accent-light); color:var(--accent); }
+
+  /* MOCK INTERVIEW */
+  .question-box {
+    background:var(--accent-light); border-radius:10px; padding:14px;
+    font-size:13px; font-weight:600; color:var(--accent); margin-bottom:10px;
+    line-height:1.5;
+  }
+  .answer-feedback {
+    background:var(--green-bg); border-radius:10px; padding:12px;
+    font-size:12px; color:var(--green); margin-top:8px; display:none; line-height:1.5;
+  }
+  .answer-feedback.show { display:block; }
+
+  /* PROJECT IDEAS */
+  .project-card {
+    background:var(--surface2); border-radius:10px; padding:14px; margin-bottom:8px;
+    border-left:3px solid var(--accent);
+  }
+  .project-name { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .project-desc { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:6px; }
+  .project-tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; background:var(--accent-light); color:var(--accent); }
+
+  /* ADMIN */
+  .student-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 13px; background:var(--surface2); border-radius:8px; margin-bottom:6px;
+  }
+  .student-name { font-size:13px; font-weight:500; }
+  .student-branch { font-size:11px; color:var(--muted); }
+  .score-badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; }
+  .score-high { background:var(--green-bg); color:var(--green); }
+  .score-mid { background:var(--orange-bg); color:var(--orange); }
+  .score-low { background:var(--red-bg); color:var(--red); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:420px; background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(12px); border-top:1px solid var(--border);
+    display:flex; justify-content:space-around; padding:10px 0 16px; z-index:100;
+  }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:0 10px; opacity:0.4; transition:opacity 0.2s; }
+  .nav-item.active { opacity:1; }
+  .nav-icon { font-size:20px; }
+  .nav-label { font-size:10px; color:var(--muted); font-weight:600; }
+  .nav-item.active .nav-label { color:var(--accent); }
+
+  .view-section { display:none; flex-direction:column; gap:12px; }
+  .view-section.active { display:flex; }
+
+  .admin-only { display:none; }
+  .student-only { display:block; }
+
+  .loading { text-align:center; padding:16px; font-size:13px; color:var(--muted); display:none; }
+  .loading.show { display:block; }
+
+  /* TRIAL BANNER */
+  .trial-banner {
+    background: linear-gradient(135deg, #1A56A0, #1e3a6e);
+    color: #fff; padding: 12px 16px; margin: 0 0 0 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600;
+  }
+  .trial-banner span { font-size: 11px; font-weight: 400; opacity: 0.85; }
+  .trial-days { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+  /* AD BANNER */
+  .ad-banner {
+    position: fixed; bottom: 80px; right: 10px; z-index: 200;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; max-width: 160px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .ad-close {
+    position: absolute; top: -6px; right: -6px; width: 16px; height: 16px;
+    background: var(--muted); color: #fff; border-radius: 50%; border: none;
+    font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', sans-serif; font-weight: 700;
+  }
+  .ad-label { font-size: 8px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ad-content { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 3px; line-height: 1.4; }
+  .ad-cta { font-size: 10px; color: var(--accent); font-weight: 600; }
+
+  /* NOTIFICATION BELL */
+  .notif-bell {
+    position: relative; cursor: pointer; font-size: 18px;
+  }
+  .notif-dot {
+    position: absolute; top: -2px; right: -2px; width: 8px; height: 8px;
+    background: var(--red); border-radius: 50%; border: 1.5px solid var(--bg);
+  }
+
+  /* PRICING CARD */
+  .pricing-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .pricing-card.featured { border-color: var(--accent); border-width: 2px; }
+  .pricing-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--accent); color: #fff; font-size: 10px;
+    font-weight: 700; padding: 3px 8px; border-radius: 20px;
+  }
+  .pricing-name { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .pricing-price { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 700; color: var(--text); line-height: 1; }
+  .pricing-price span { font-size: 14px; font-weight: 400; color: var(--muted); font-family: 'Inter', sans-serif; }
+  .pricing-trial { font-size: 12px; color: var(--green); font-weight: 600; margin: 6px 0 14px; }
+  .pricing-feature { font-size: 12px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--border); text-align: left; display: flex; align-items: center; gap: 8px; }
+  .pricing-feature:last-of-type { border-bottom: none; }
+  .check { color: var(--green); font-weight: 700; }
+
+  /* TESTIMONIAL */
+  .testimonial {
+    background: var(--surface2); border-radius: 10px; padding: 14px;
+    margin-bottom: 8px; border-left: 3px solid var(--accent);
+  }
+  .test-text { font-size: 13px; line-height: 1.5; margin-bottom: 8px; color: var(--text); }
+  .test-author { display: flex; align-items: center; gap: 8px; }
+  .test-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .test-name { font-size: 12px; font-weight: 600; }
+  .test-branch { font-size: 11px; color: var(--muted); }
+  .test-stars { color: #F0A500; font-size: 11px; margin-left: auto; }
+
+  /* DOWNLOAD BTN */
+  .download-btn {
+    width: 100%; background: var(--green); color: #fff; border: none;
+    border-radius: 10px; padding: 13px; font-family: 'Inter', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
+    display: none;
+  }
+  .download-btn.show { display: block; }
+  .download-btn:active { opacity: 0.85; }
+
+  /* POWERED BY */
+  .powered-by {
+    text-align: center; padding: 10px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 8px;
+  }
+  .powered-by span { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">LaunchPad 🚀</div>
+    <div class="login-tagline">AI Career Platform for Engineering Students</div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('student', this)">🎓 Student</button>
+      <button class="login-tab" onclick="switchLoginTab('admin', this)">🏫 Institute</button>
+    </div>
+
+    <div class="login-form" id="form-student">
+      <input class="login-input" id="s-name" type="text" placeholder="Your name" autocomplete="off"/>
+      <select class="select-input" id="s-branch">
+        <option value="">Select your branch</option>
+        <option>Computer Science</option>
+        <option>Mechanical</option>
+        <option>Civil</option>
+        <option>Electronics</option>
+        <option>IT</option>
+      </select>
+      <input class="login-input" id="s-year" type="text" placeholder="Year (e.g. Final Year)" autocomplete="off"/>
+      <div class="login-error" id="s-error"></div>
+      <button class="login-btn" onclick="loginStudent()">Enter LaunchPad →</button>
+    </div>
+
+    <div class="login-form" id="form-admin" style="display:none">
+      <input class="login-input" id="a-user" type="text" placeholder="Institute username" autocomplete="off"/>
+      <input class="login-input" id="a-pass" type="password" placeholder="Password" autocomplete="off"/>
+      <div class="login-error" id="a-error"></div>
+      <button class="login-btn" onclick="loginAdmin()">Login →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app-wrap" id="app-wrap">
+
+  <div class="role-bar">
+    <span class="role-info" id="role-info">🎓 Student</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="notif-bell" onclick="showNotif()">🔔<div class="notif-dot"></div></div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- TRIAL BANNER -->
+  <div class="trial-banner" id="trial-banner" style="display:none; margin-top:44px;">
+    <div>
+      <div>🎉 Free Trial Active</div>
+      <span>Upgrade anytime to keep access</span>
+    </div>
+    <div class="trial-days" id="trial-days-left">7 days left</div>
+  </div>
+
+  <!-- AD BANNER -->
+  <div class="ad-banner" id="ad-banner" style="display:none;">
+    <button class="ad-close" onclick="document.getElementById('ad-banner').style.display='none'">✕</button>
+    <div class="ad-label">Ad · Educational</div>
+    <div class="ad-content">Get certified on Coursera. 7-day free trial!</div>
+    <div class="ad-cta">Learn more →</div>
+  </div>
+
+  <div class="header">
+    <div class="app-name">LaunchPad 🚀</div>
+    <div class="header-sub" id="header-sub">AI Career Platform</div>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME TAB -->
+    <div class="view-section active" id="tab-home">
+
+      <!-- Student Home -->
+      <div class="student-only" id="home-student">
+        <div class="section-label">Your Progress</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">72%</div><div class="stat-lbl">Placement Ready</div></div>
+          <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Interviews Done</div></div>
+          <div class="stat-card"><div class="stat-num">2</div><div class="stat-lbl">Projects Built</div></div>
+          <div class="stat-card"><div class="stat-num">85%</div><div class="stat-lbl">Resume Score</div></div>
+        </div>
+        <div class="section-label">Quick Actions</div>
+        <div class="feature-row" onclick="switchTab('resume', document.querySelectorAll('.nav-item')[1])">
+          <span class="feature-icon">📄</span>
+          <div class="feature-info">
+            <div class="feature-title">Build Your Resume</div>
+            <div class="feature-desc">AI generates ATS-friendly resume for your branch</div>
+          </div>
+          <span class="feature-arrow">›</span>
+        </div>
+        <div class="feature-row" onclick="switchTab('roadmap', document.querySelectorAll('.nav-item')[2])">
+          <span class="feature-icon">🗺️</span>
+          <div class="feature-info">
+            <div class="feature-title">Your Skill Roadmap</div>
+            <div class="feature-desc">Step-by-step what to learn before placements</div>
+          </div>
+          <span class="feature-arrow">›</span>
+        </div>
+        <div class="feature-row" onclick="switchTab('interview', document.querySelectorAll('.nav-item')[3])">
+          <span class="feature-icon">🎯</span>
+          <div class="feature-info">
+            <div class="feature-title">Mock Interview</div>
+            <div class="feature-desc">Practice with AI, get instant feedback</div>
+          </div>
+          <span class="feature-arrow">›</span>
+        </div>
+        <div class="feature-row" onclick="switchTab('projects', document.querySelectorAll('.nav-item')[4])">
+          <span class="feature-icon">💡</span>
+          <div class="feature-info">
+            <div class="feature-title">Project Ideas</div>
+            <div class="feature-desc">Resume-worthy project suggestions for your branch</div>
+          </div>
+          <span class="feature-arrow">›</span>
+        </div>
+
+        <!-- TESTIMONIALS -->
+        <div class="section-label" style="margin-top:4px;">What Students Say</div>
+        <div class="testimonial">
+          <div class="test-text">"Resume builder ne mera resume ekdum ATS-ready bana diya. 3 companies ne shortlist kiya!"</div>
+          <div class="test-author">
+            <div class="test-avatar">👩</div>
+            <div><div class="test-name">Priya S.</div><div class="test-branch">CS · Final Year, Pune</div></div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="testimonial">
+          <div class="test-text">"Mock interview feature se confidence bahut badh gaya. Real interview mein same questions aaye!"</div>
+          <div class="test-author">
+            <div class="test-avatar">👨</div>
+            <div><div class="test-name">Rahul M.</div><div class="test-branch">Mechanical · Final Year, Akola</div></div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="testimonial">
+          <div class="test-text">"₹99 mein itna sab milta hai — LinkedIn Premium se better value hai honestly!"</div>
+          <div class="test-author">
+            <div class="test-avatar">👩</div>
+            <div><div class="test-name">Sneha K.</div><div class="test-branch">Electronics · Final Year, Nagpur</div></div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+
+        <div class="powered-by">Powered by <span>LaunchPad AI</span> · Built for Engineering Students</div>
+      </div>
+
+      <!-- Admin Home -->
+      <div class="admin-only" id="home-admin">
+        <div class="section-label">Institute Overview</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">1,024</div><div class="stat-lbl">Total Students</div></div>
+          <div class="stat-card"><div class="stat-num" style="color:var(--green)">687</div><div class="stat-lbl">Active Users</div></div>
+          <div class="stat-card"><div class="stat-num" style="color:var(--green)">234</div><div class="stat-lbl">Placement Ready</div></div>
+          <div class="stat-card"><div class="stat-num" style="color:var(--orange)">790</div><div class="stat-lbl">Need Attention</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Branch-wise Readiness</div>
+          </div>
+          <div class="student-row"><div><div class="student-name">Computer Science</div><div class="student-branch">312 students</div></div><span class="score-badge score-high">78% Ready</span></div>
+          <div class="student-row"><div><div class="student-name">Mechanical</div><div class="student-branch">287 students</div></div><span class="score-badge score-mid">54% Ready</span></div>
+          <div class="student-row"><div><div class="student-name">Civil</div><div class="student-branch">198 students</div></div><span class="score-badge score-low">39% Ready</span></div>
+          <div class="student-row"><div><div class="student-name">Electronics</div><div class="student-branch">227 students</div></div><span class="score-badge score-mid">61% Ready</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUME TAB -->
+    <div class="view-section" id="tab-resume">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📄 AI Resume Builder</div>
+          <span class="pill">Free</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <select class="select-input" id="r-branch">
+            <option value="">Select branch</option>
+            <option>Computer Science</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Electronics</option>
+            <option>IT</option>
+          </select>
+          <input class="field-input" id="r-skills" type="text" placeholder="Your skills (e.g. Python, AutoCAD, C++)"/>
+          <input class="field-input" id="r-internship" type="text" placeholder="Internship / project (if any)"/>
+          <select class="select-input" id="r-year">
+            <option>Final Year</option>
+            <option>Third Year</option>
+            <option>Second Year</option>
+          </select>
+          <button class="action-btn" onclick="generateResume()">✨ Generate Resume Points</button>
+        </div>
+        <div class="loading" id="resume-loading">🤖 AI is building your resume...</div>
+        <div class="result-box" id="resume-result"></div>
+        <button class="download-btn" id="download-btn" onclick="downloadResume()">⬇️ Download Resume Points</button>
+      </div>
+    </div>
+
+    <!-- ROADMAP TAB -->
+    <div class="view-section" id="tab-roadmap">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🗺️ Your Skill Roadmap</div>
+        </div>
+        <select class="select-input" id="road-branch" onchange="loadRoadmap()" style="margin-bottom:14px;">
+          <option value="">Select your branch</option>
+          <option value="cs">Computer Science</option>
+          <option value="mech">Mechanical</option>
+          <option value="civil">Civil</option>
+          <option value="elec">Electronics</option>
+        </select>
+        <div id="roadmap-content">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Select your branch to see roadmap</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW TAB -->
+    <div class="view-section" id="tab-interview">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 Mock Interview</div>
+          <span class="pill">AI Powered</span>
+        </div>
+        <select class="select-input" id="int-branch" style="margin-bottom:10px;">
+          <option>Computer Science</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+          <option>Electronics</option>
+        </select>
+        <button class="action-btn" style="margin-bottom:14px;" onclick="getQuestion()">🎲 Get Interview Question</button>
+        <div class="question-box" id="question-box" style="display:none"></div>
+        <div style="display:none;" id="answer-section">
+          <textarea class="field-input" id="answer-input" rows="4" placeholder="Type your answer here..."></textarea>
+          <button class="action-btn" onclick="submitAnswer()" style="margin-top:8px;">Submit Answer →</button>
+        </div>
+        <div class="loading" id="int-loading">🤖 AI is evaluating your answer...</div>
+        <div class="answer-feedback" id="answer-feedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 Interview History</div></div>
+        <div class="student-row"><div><div class="student-name">Q: What is OOP?</div><div class="student-branch">CS · 2 days ago</div></div><span class="score-badge score-high">Good</span></div>
+        <div class="student-row"><div><div class="student-name">Q: Explain DBMS normalization</div><div class="student-branch">CS · 3 days ago</div></div><span class="score-badge score-mid">Average</span></div>
+        <div class="student-row"><div><div class="student-name">Q: Tell me about yourself</div><div class="student-branch">HR · 5 days ago</div></div><span class="score-badge score-high">Good</span></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS TAB -->
+    <div class="view-section" id="tab-projects">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💡 Project Ideas</div>
+        </div>
+        <select class="select-input" id="proj-branch" style="margin-bottom:10px;">
+          <option value="cs">Computer Science</option>
+          <option value="mech">Mechanical</option>
+          <option value="civil">Civil</option>
+          <option value="elec">Electronics</option>
+        </select>
+        <button class="action-btn" onclick="loadProjects()">✨ Generate Project Ideas</button>
+        <div class="loading" id="proj-loading">🤖 Generating ideas for you...</div>
+        <div id="projects-list" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- PRICING TAB -->
+    <div class="view-section" id="tab-pricing">
+      <div class="pricing-card" style="background:var(--surface2); text-align:center; padding:14px; border-radius:var(--radius); margin-bottom:4px;">
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Simple, affordable pricing</div>
+        <div style="font-size:12px; color:var(--muted);">Start free. Upgrade anytime.</div>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">₹0 <span>/forever</span></div>
+        <div class="pricing-trial">Basic access, no card needed</div>
+        <div class="pricing-feature"><span class="check">✓</span> 3 resume bullet points</div>
+        <div class="pricing-feature"><span class="check">✓</span> Basic skill roadmap</div>
+        <div class="pricing-feature"><span class="check">✓</span> 2 mock interviews/month</div>
+        <div class="pricing-feature"><span class="check">✓</span> 1 project idea</div>
+        <div class="pricing-feature" style="color:var(--muted); opacity:0.5;"><span>✗</span> Ads shown</div>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-name">Premium</div>
+        <div class="pricing-price">₹99 <span>/month</span></div>
+        <div class="pricing-trial">🎉 First 7 days completely FREE</div>
+        <div class="pricing-feature"><span class="check">✓</span> Unlimited resume builder</div>
+        <div class="pricing-feature"><span class="check">✓</span> Full personalized roadmap</div>
+        <div class="pricing-feature"><span class="check">✓</span> Unlimited mock interviews</div>
+        <div class="pricing-feature"><span class="check">✓</span> All project ideas</div>
+        <div class="pricing-feature"><span class="check">✓</span> Download resume as PDF</div>
+        <div class="pricing-feature"><span class="check">✓</span> No ads</div>
+        <button class="action-btn" style="margin-top:14px;">Start Free Trial →</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🏫 For Institutes</div></div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:12px; line-height:1.6;">Give all your students premium access at a special institute rate.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface2); border-radius:10px; padding:14px;">
+          <div>
+            <div style="font-size:13px; font-weight:600;">Per Student</div>
+            <div style="font-size:11px; color:var(--muted);">Billed to institute monthly</div>
+          </div>
+          <div style="font-family:'Fraunces',serif; font-size:28px; font-weight:700; color:var(--accent);">₹99<span style="font-size:12px; color:var(--muted); font-family:'Inter',sans-serif;">/mo</span></div>
+        </div>
+        <div style="font-size:12px; color:var(--green); font-weight:600; text-align:center; margin-top:10px;">1000 students = ₹99,000/month for institute</div>
+      </div>
+    </div>
+
+    <!-- TESTIMONIALS TAB (shown in home) -->
+    <div class="view-section" id="tab-admin">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👥 Student Progress</div>
+          <span class="pill">Live</span>
+        </div>
+        <div class="student-row"><div><div class="student-name">Ananya Joshi</div><div class="student-branch">CS · Final Year</div></div><span class="score-badge score-high">92% Ready</span></div>
+        <div class="student-row"><div><div class="student-name">Sneha Kulkarni</div><div class="student-branch">Mech · Final Year</div></div><span class="score-badge score-mid">58% Ready</span></div>
+        <div class="student-row"><div><div class="student-name">Riya Desai</div><div class="student-branch">Civil · Third Year</div></div><span class="score-badge score-low">31% Ready</span></div>
+        <div class="student-row"><div><div class="student-name">Kavya Patil</div><div class="student-branch">Electronics · Final Year</div></div><span class="score-badge score-high">87% Ready</span></div>
+        <div class="student-row"><div><div class="student-name">Priya Sharma</div><div class="student-branch">IT · Final Year</div></div><span class="score-badge score-mid">64% Ready</span></div>
+        <div class="student-row"><div><div class="student-name">Neha Verma</div><div class="student-branch">CS · Third Year</div></div><span class="score-badge score-low">27% Ready</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav" style="display:none">
+  <div class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+  <div class="nav-item" onclick="switchTab('resume',this)"><span class="nav-icon">📄</span><span class="nav-label">Resume</span></div>
+  <div class="nav-item" onclick="switchTab('roadmap',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Roadmap</span></div>
+  <div class="nav-item" onclick="switchTab('interview',this)"><span class="nav-icon">🎯</span><span class="nav-label">Interview</span></div>
+  <div class="nav-item" onclick="switchTab('pricing',this)"><span class="nav-icon">💎</span><span class="nav-label">Pricing</span></div>
+</div>
+
+<script>
+const ADMIN_CREDS = [{ user:'admin', pass:'launchpad123', label:'Institute Admin' }];
+let currentRole = null;
+let studentName = '';
+let studentBranch = '';
+
+function switchLoginTab(tab, btn) {
+  document.querySelectorAll('.login-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('form-student').style.display = tab === 'student' ? 'flex' : 'none';
+  document.getElementById('form-admin').style.display   = tab === 'admin'   ? 'flex' : 'none';
+}
+
+function loginStudent() {
+  const name = document.getElementById('s-name').value.trim();
+  const branch = document.getElementById('s-branch').value;
+  const year = document.getElementById('s-year').value.trim();
+  if (!name) { document.getElementById('s-error').textContent = 'Please enter your name'; return; }
+  if (!branch) { document.getElementById('s-error').textContent = 'Please select your branch'; return; }
+  studentName = name; studentBranch = branch;
+  currentRole = 'student';
+  openApp('🎓 ' + name + ' · ' + branch);
+}
+
+function loginAdmin() {
+  const user = document.getElementById('a-user').value.trim().toLowerCase();
+  const pass = document.getElementById('a-pass').value;
+  const match = ADMIN_CREDS.find(c => c.user === user && c.pass === pass);
+  if (!match) { document.getElementById('a-error').textContent = 'Incorrect credentials'; return; }
+  currentRole = 'admin';
+  openApp('🏫 ' + match.label);
+}
+
+function openApp(label) {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-wrap').classList.add('visible');
+  document.getElementById('bottom-nav').style.display = 'flex';
+  document.getElementById('role-info').textContent = label;
+  document.getElementById('header-sub').textContent = currentRole === 'admin' ? 'Institute Dashboard' : 'AI Career Platform';
+
+  if (!isAdmin) {
+    document.getElementById('trial-banner').style.display = 'flex';
+    setTimeout(() => { document.getElementById('ad-banner').style.display = 'block'; }, 3000);
+  }
+
+  const isAdmin = currentRole === 'admin';
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? '' : 'none');
+  document.querySelectorAll('.student-only').forEach(el => el.style.display = isAdmin ? 'none' : '');
+
+  if (isAdmin) {
+    const nav = document.getElementById('bottom-nav');
+    nav.innerHTML = `
+      <div class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+      <div class="nav-item admin-only" onclick="switchTab('admin',this)"><span class="nav-icon">👥</span><span class="nav-label">Students</span></div>
+    `;
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+  }
+}
+
+function logout() {
+  currentRole = null;
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app-wrap').classList.remove('visible');
+  document.getElementById('bottom-nav').style.display = 'none';
+  ['s-name','s-year','a-user','a-pass'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('s-branch').value = '';
+  document.getElementById('s-error').textContent = '';
+  document.getElementById('a-error').textContent = '';
+  document.getElementById('trial-banner').style.display = 'none';
+  document.getElementById('ad-banner').style.display = 'none';
+  document.getElementById('resume-result').classList.remove('show');
+  document.getElementById('download-btn').classList.remove('show');
+  document.getElementById('bottom-nav').innerHTML = `
+    <div class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+    <div class="nav-item" onclick="switchTab('resume',this)"><span class="nav-icon">📄</span><span class="nav-label">Resume</span></div>
+    <div class="nav-item" onclick="switchTab('roadmap',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Roadmap</span></div>
+    <div class="nav-item" onclick="switchTab('interview',this)"><span class="nav-icon">🎯</span><span class="nav-label">Interview</span></div>
+    <div class="nav-item" onclick="switchTab('projects',this)"><span class="nav-icon">💡</span><span class="nav-label">Projects</span></div>
+  `;
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const section = document.getElementById('tab-'+tab);
+  if (section) section.classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function showNotif() {
+  alert('🔔 Notifications\n\n✅ Your resume is ready to download!\n📅 Mock interview streak: 3 days\n🎯 New project ideas available for your branch');
+}
+
+function downloadResume() {
+  const content = document.getElementById('resume-result').innerText;
+  const blob = new Blob([`LaunchPad - AI Resume Points\n${'='.repeat(30)}\n\n${content}\n\nGenerated by LaunchPad AI`], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'LaunchPad_Resume_Points.txt';
+  a.click();
+}
+
+async function generateResume() {
+  const branch = document.getElementById('r-branch').value;
+  const skills = document.getElementById('r-skills').value;
+  const internship = document.getElementById('r-internship').value;
+  const year = document.getElementById('r-year').value;
+  if (!branch) { alert('Please select your branch'); return; }
+
+  document.getElementById('resume-loading').classList.add('show');
+  document.getElementById('resume-result').classList.remove('show');
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:1000,
+        messages:[{ role:'user', content:`Generate 6 strong ATS-friendly resume bullet points for a ${year} ${branch} engineering student. Skills: ${skills || 'basic engineering skills'}. Internship/project: ${internship || 'none'}. Format as numbered points starting with strong action verbs. Keep each point under 20 words. Only output the bullet points, nothing else.` }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content[0].text;
+    document.getElementById('resume-result').innerHTML = text.split('\n').filter(l=>l.trim()).map(l=>`<div style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; line-height:1.5;">${l}</div>`).join('');
+    document.getElementById('resume-result').classList.add('show');
+    document.getElementById('download-btn').classList.add('show');
+  } catch(e) {
+    document.getElementById('resume-result').innerHTML = '<div style="color:var(--muted);font-size:13px;">Could not connect. Please try again.</div>';
+    document.getElementById('resume-result').classList.add('show');
+  }
+  document.getElementById('resume-loading').classList.remove('show');
+}
+
+const roadmaps = {
+  cs: [
+    { title:'DSA Fundamentals', desc:'Arrays, linked lists, stacks, queues, trees, graphs', level:'beginner' },
+    { title:'Core CS Subjects', desc:'DBMS, OS, CN, OOP — most asked in campus placements', level:'beginner' },
+    { title:'One Programming Language', desc:'Master Python or Java — projects + interviews', level:'beginner' },
+    { title:'Build 2 Projects', desc:'Use AI to brainstorm, GitHub to host, resume to showcase', level:'mid' },
+    { title:'System Design Basics', desc:'Scalability, databases, APIs — for product companies', level:'mid' },
+    { title:'Mock Interviews', desc:'Practice 50+ questions, record yourself, improve clarity', level:'advanced' },
+  ],
+  mech: [
+    { title:'CAD Software', desc:'AutoCAD + SolidWorks — must for any mech job', level:'beginner' },
+    { title:'Core Subjects', desc:'Thermodynamics, FM, SOM, Manufacturing — master these', level:'beginner' },
+    { title:'One Simulation Tool', desc:'ANSYS or MATLAB — adds huge value to resume', level:'mid' },
+    { title:'Industry Certifications', desc:'CATIA / SolidWorks certified = instant credibility', level:'mid' },
+    { title:'Mini Project', desc:'Design + simulate something real, document it properly', level:'mid' },
+    { title:'Internship / Core Company Prep', desc:'Practice GD, aptitude, technical interviews', level:'advanced' },
+  ],
+  civil: [
+    { title:'AutoCAD Mastery', desc:'2D/3D drafting — non-negotiable for civil engineers', level:'beginner' },
+    { title:'Core Subjects', desc:'Structural analysis, RCC design, soil mechanics, surveying', level:'beginner' },
+    { title:'STAAD Pro / ETABS', desc:'Structural design software — used in every firm', level:'mid' },
+    { title:'Site Management Basics', desc:'Understand contracts, BOQ, project scheduling', level:'mid' },
+    { title:'Portfolio Project', desc:'Design a small structure, document fully, add to resume', level:'mid' },
+    { title:'Govt Exam Prep (optional)', desc:'GATE / SSC JE — huge opportunity in civil', level:'advanced' },
+  ],
+  elec: [
+    { title:'Circuit Theory & Electronics', desc:'Analog + digital circuits — your foundation', level:'beginner' },
+    { title:'Embedded Systems', desc:'Arduino / Raspberry Pi — build something real', level:'beginner' },
+    { title:'PCB Design', desc:'EasyEDA or KiCad — design your own PCB board', level:'mid' },
+    { title:'MATLAB / Simulink', desc:'Signal processing, control systems — very in-demand', level:'mid' },
+    { title:'IoT Mini Project', desc:'Sensor + microcontroller + cloud = interview gold', level:'mid' },
+    { title:'Core Company Prep', desc:'Aptitude + technical + HR — practice all three', level:'advanced' },
+  ]
+};
+
+function loadRoadmap() {
+  const branch = document.getElementById('road-branch').value;
+  if (!branch) return;
+  const steps = roadmaps[branch];
+  document.getElementById('roadmap-content').innerHTML = steps.map((s,i) => `
+    <div class="roadmap-step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-content">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+        <span class="step-tag ${s.level==='mid'?'mid':s.level==='advanced'?'adv':''}">${s.level==='beginner'?'Start here':s.level==='mid'?'Level up':'Final step'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+const questions = {
+  'Computer Science': [
+    'Explain the difference between stack and queue with a real-world example.',
+    'What is a primary key vs foreign key in DBMS?',
+    'What is the difference between process and thread?',
+    'Explain HTTP vs HTTPS.',
+    'What is polymorphism in OOP?',
+  ],
+  'Mechanical': [
+    'What is the difference between stress and strain?',
+    'Explain the working principle of a 4-stroke engine.',
+    'What is the difference between hardness and toughness?',
+    'Explain Bernoulli\'s theorem with an application.',
+    'What is the purpose of a flywheel?',
+  ],
+  'Civil': [
+    'What is the difference between RCC and PCC?',
+    'Explain the concept of workability in concrete.',
+    'What is the difference between a beam and a column?',
+    'What are the types of foundations?',
+    'Explain the water-cement ratio and its importance.',
+  ],
+  'Electronics': [
+    'What is the difference between analog and digital signals?',
+    'Explain the working of a transistor.',
+    'What is the purpose of a capacitor in a circuit?',
+    'Explain PWM and its applications.',
+    'What is the difference between microprocessor and microcontroller?',
+  ]
+};
+
+function getQuestion() {
+  const branch = document.getElementById('int-branch').value;
+  const qs = questions[branch];
+  const q = qs[Math.floor(Math.random() * qs.length)];
+  document.getElementById('question-box').textContent = '❓ ' + q;
+  document.getElementById('question-box').style.display = 'block';
+  document.getElementById('answer-section').style.display = 'block';
+  document.getElementById('answer-input').value = '';
+  document.getElementById('answer-feedback').classList.remove('show');
+}
+
+async function submitAnswer() {
+  const answer = document.getElementById('answer-input').value.trim();
+  const question = document.getElementById('question-box').textContent.replace('❓ ','');
+  if (!answer) { alert('Please write your answer'); return; }
+
+  document.getElementById('int-loading').classList.add('show');
+  document.getElementById('answer-feedback').classList.remove('show');
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:300,
+        messages:[{ role:'user', content:`You are an interview evaluator. Question: "${question}". Student's answer: "${answer}". Give brief feedback in 2-3 lines: what was good, what was missing, and one improvement tip. Be encouraging but honest. Keep it under 60 words.` }]
+      })
+    });
+    const data = await resp.json();
+    document.getElementById('answer-feedback').innerHTML = '✅ ' + data.content[0].text;
+    document.getElementById('answer-feedback').classList.add('show');
+  } catch(e) {
+    document.getElementById('answer-feedback').innerHTML = '✅ Good attempt! Make sure to use examples in your answer for better impact.';
+    document.getElementById('answer-feedback').classList.add('show');
+  }
+  document.getElementById('int-loading').classList.remove('show');
+}
+
+const projectIdeas = {
+  cs: [
+    { name:'AI Attendance System', desc:'Use face recognition to mark attendance automatically. OpenCV + Python.', tags:['AI/ML','Python','OpenCV'] },
+    { name:'Expense Tracker App', desc:'Personal finance tracker with charts and monthly reports. React + Firebase.', tags:['React','Firebase','Full Stack'] },
+    { name:'Placement Portal', desc:'College-specific job portal with resume upload and shortlisting. Node + MongoDB.', tags:['Backend','Database','Web'] },
+  ],
+  mech: [
+    { name:'Automated Conveyor System', desc:'Design and simulate a conveyor with sensors using MATLAB + Arduino.', tags:['Automation','Arduino','MATLAB'] },
+    { name:'Solar Tracker Design', desc:'Dual-axis solar panel tracker — model in SolidWorks + simulate efficiency.', tags:['SolidWorks','Renewable','CAD'] },
+    { name:'Heat Exchanger Analysis', desc:'Design a shell-and-tube heat exchanger, analyze in ANSYS.', tags:['ANSYS','Thermodynamics','CFD'] },
+  ],
+  civil: [
+    { name:'Smart Building Design', desc:'Design an energy-efficient building using AutoCAD + STAAD Pro structural analysis.', tags:['AutoCAD','STAAD Pro','Structural'] },
+    { name:'Water Quality Monitoring', desc:'IoT-based system to monitor water parameters in real time.', tags:['IoT','Environment','Sensors'] },
+    { name:'Smart Traffic Signal', desc:'Design an adaptive traffic signal system — model + simulation.', tags:['Urban Planning','Simulation','Design'] },
+  ],
+  elec: [
+    { name:'Home Automation System', desc:'Control lights, fans, doors with voice + app using ESP32 + Firebase.', tags:['IoT','ESP32','Firebase'] },
+    { name:'Smart Energy Meter', desc:'Real-time electricity usage monitor with mobile alerts.', tags:['Embedded','IoT','PCB'] },
+    { name:'Line Following Robot', desc:'Build and program a robot that follows a path — classic but impressive.', tags:['Arduino','Robotics','C++'] },
+  ]
+};
+
+function loadProjects() {
+  const branch = document.getElementById('proj-branch').value;
+  document.getElementById('proj-loading').classList.add('show');
+  document.getElementById('projects-list').innerHTML = '';
+  setTimeout(() => {
+    document.getElementById('proj-loading').classList.remove('show');
+    const ideas = projectIdeas[branch] || projectIdeas['cs'];
+    document.getElementById('projects-list').innerHTML = ideas.map(p => `
+      <div class="project-card">
+        <div class="project-name">${p.name}</div>
+        <div class="project-desc">${p.desc}</div>
+        <div class="project-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    `).join('');
+  }, 1200);
+}
+</script>
+</body>
+</html>
